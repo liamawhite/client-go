@@ -16,6 +16,14 @@
 
 package v1alpha1
 
+// LuaPluginListerExpansion allows custom methods to be added to
+// LuaPluginLister.
+type LuaPluginListerExpansion interface{}
+
+// LuaPluginNamespaceListerExpansion allows custom methods to be added to
+// LuaPluginNamespaceLister.
+type LuaPluginNamespaceListerExpansion interface{}
+
 // WasmPluginListerExpansion allows custom methods to be added to
 // WasmPluginLister.
 type WasmPluginListerExpansion interface{}

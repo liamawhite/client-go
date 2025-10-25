@@ -26,6 +26,10 @@ type FakeExtensionsV1alpha1 struct {
 	*testing.Fake
 }
 
+func (c *FakeExtensionsV1alpha1) LuaPlugins(namespace string) v1alpha1.LuaPluginInterface {
+	return &FakeLuaPlugins{c, namespace}
+}
+
 func (c *FakeExtensionsV1alpha1) WasmPlugins(namespace string) v1alpha1.WasmPluginInterface {
 	return &FakeWasmPlugins{c, namespace}
 }

@@ -16,4 +16,6 @@
 
 package v1alpha1
 
+type LuaPluginExpansion interface{}
+
 type WasmPluginExpansion interface{}

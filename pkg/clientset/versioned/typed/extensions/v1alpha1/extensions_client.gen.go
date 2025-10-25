@@ -26,12 +26,17 @@ import (
 
 type ExtensionsV1alpha1Interface interface {
 	RESTClient() rest.Interface
+	LuaPluginsGetter
 	WasmPluginsGetter
 }
 
 // ExtensionsV1alpha1Client is used to interact with features provided by the extensions.istio.io group.
 type ExtensionsV1alpha1Client struct {
 	restClient rest.Interface
+}
+
+func (c *ExtensionsV1alpha1Client) LuaPlugins(namespace string) LuaPluginInterface {
+	return newLuaPlugins(c, namespace)
 }
 
 func (c *ExtensionsV1alpha1Client) WasmPlugins(namespace string) WasmPluginInterface {

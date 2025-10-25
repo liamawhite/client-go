@@ -25,6 +25,58 @@ import (
 //
 // +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
 
+// LuaPlugin provides a mechanism to extend the functionality provided by
+// the Istio proxy through Lua scripts.
+//
+// <!-- crd generation tags
+// +cue-gen:LuaPlugin:groupName:extensions.istio.io
+// +cue-gen:LuaPlugin:versions:v1alpha1
+// +cue-gen:LuaPlugin:storageVersion
+// +cue-gen:LuaPlugin:annotations:helm.sh/resource-policy=keep
+// +cue-gen:LuaPlugin:labels:app=istio-pilot,chart=istio,heritage=Tiller,release=istio
+// +cue-gen:LuaPlugin:subresource:status
+// +cue-gen:LuaPlugin:spec:required
+// +cue-gen:LuaPlugin:scope:Namespaced
+// +cue-gen:LuaPlugin:releaseChannel:extended
+// +cue-gen:LuaPlugin:resource:categories=istio-io,extensions-istio-io
+// +cue-gen:LuaPlugin:printerColumn:name=Age,type=date,JSONPath=.metadata.creationTimestamp,description="CreationTimestamp is a timestamp
+// representing the server time when this object was created. It is not guaranteed to be set in happens-before order across separate operations.
+// Clients may not set this value. It is represented in RFC3339 form and is in UTC.
+// Populated by the system. Read-only. Null for lists. More info: https://git.k8s.io/community/contributors/devel/api-conventions.md#metadata"
+// -->
+//
+// <!-- go code generation tags
+// +kubetype-gen
+// +kubetype-gen:groupVersion=extensions.istio.io/v1alpha1
+// +genclient
+// +k8s:deepcopy-gen=true
+// -->
+// +kubebuilder:validation:XValidation:message="only one of targetRefs or selector can be set",rule="oneof(self.selector, self.targetRef, self.targetRefs)"
+type LuaPlugin struct {
+	v1.TypeMeta `json:",inline"`
+	// +optional
+	v1.ObjectMeta `json:"metadata,omitempty" protobuf:"bytes,1,opt,name=metadata"`
+
+	// Spec defines the implementation of this definition.
+	// +optional
+	Spec extensionsv1alpha1.LuaPlugin `json:"spec,omitempty" protobuf:"bytes,2,opt,name=spec"`
+
+	Status metav1alpha1.IstioStatus `json:"status,omitempty"`
+}
+
+// +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
+
+// LuaPluginList is a collection of LuaPlugins.
+type LuaPluginList struct {
+	v1.TypeMeta `json:",inline"`
+	// +optional
+	v1.ListMeta `json:"metadata,omitempty" protobuf:"bytes,1,opt,name=metadata"`
+	Items       []*LuaPlugin `json:"items" protobuf:"bytes,2,rep,name=items"`
+}
+
+//
+// +k8s:deepcopy-gen:interfaces=k8s.io/apimachinery/pkg/runtime.Object
+
 // WasmPlugin provides a mechanism to extend the functionality provided by
 // the Istio proxy through WebAssembly filters.
 //
