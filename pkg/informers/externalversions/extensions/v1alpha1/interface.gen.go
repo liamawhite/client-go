@@ -22,6 +22,8 @@ import (
 
 // Interface provides access to all the informers in this group version.
 type Interface interface {
+	// ExtensionFilters returns a ExtensionFilterInformer.
+	ExtensionFilters() ExtensionFilterInformer
 	// WasmPlugins returns a WasmPluginInformer.
 	WasmPlugins() WasmPluginInformer
 }
@@ -35,6 +37,11 @@ type version struct {
 // New returns a new Interface.
 func New(f internalinterfaces.SharedInformerFactory, namespace string, tweakListOptions internalinterfaces.TweakListOptionsFunc) Interface {
 	return &version{factory: f, namespace: namespace, tweakListOptions: tweakListOptions}
+}
+
+// ExtensionFilters returns a ExtensionFilterInformer.
+func (v *version) ExtensionFilters() ExtensionFilterInformer {
+	return &extensionFilterInformer{factory: v.factory, namespace: v.namespace, tweakListOptions: v.tweakListOptions}
 }
 
 // WasmPlugins returns a WasmPluginInformer.

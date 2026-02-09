@@ -16,6 +16,14 @@
 
 package v1alpha1
 
+// ExtensionFilterListerExpansion allows custom methods to be added to
+// ExtensionFilterLister.
+type ExtensionFilterListerExpansion interface{}
+
+// ExtensionFilterNamespaceListerExpansion allows custom methods to be added to
+// ExtensionFilterNamespaceLister.
+type ExtensionFilterNamespaceListerExpansion interface{}
+
 // WasmPluginListerExpansion allows custom methods to be added to
 // WasmPluginLister.
 type WasmPluginListerExpansion interface{}

@@ -21,10 +21,11 @@ import (
 	json "encoding/json"
 	"fmt"
 
-	v1 "istio.io/client-go/pkg/apis/networking/v1"
-	networkingv1 "istio.io/client-go/pkg/applyconfiguration/networking/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	networkingv1 "istio.io/client-go/pkg/apis/networking/v1"
+	applyconfigurationnetworkingv1 "istio.io/client-go/pkg/applyconfiguration/networking/v1"
+	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	labels "k8s.io/apimachinery/pkg/labels"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
 	testing "k8s.io/client-go/testing"
@@ -36,25 +37,25 @@ type FakeServiceEntries struct {
 	ns   string
 }
 
-var serviceentriesResource = v1.SchemeGroupVersion.WithResource("serviceentries")
+var serviceentriesResource = schema.GroupVersionResource{Group: "networking.istio.io", Version: "v1", Resource: "serviceentries"}
 
-var serviceentriesKind = v1.SchemeGroupVersion.WithKind("ServiceEntry")
+var serviceentriesKind = schema.GroupVersionKind{Group: "networking.istio.io", Version: "v1", Kind: "ServiceEntry"}
 
 // Get takes name of the serviceEntry, and returns the corresponding serviceEntry object, and an error if there is any.
-func (c *FakeServiceEntries) Get(ctx context.Context, name string, options metav1.GetOptions) (result *v1.ServiceEntry, err error) {
+func (c *FakeServiceEntries) Get(ctx context.Context, name string, options v1.GetOptions) (result *networkingv1.ServiceEntry, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewGetAction(serviceentriesResource, c.ns, name), &v1.ServiceEntry{})
+		Invokes(testing.NewGetAction(serviceentriesResource, c.ns, name), &networkingv1.ServiceEntry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.ServiceEntry), err
+	return obj.(*networkingv1.ServiceEntry), err
 }
 
 // List takes label and field selectors, and returns the list of ServiceEntries that match those selectors.
-func (c *FakeServiceEntries) List(ctx context.Context, opts metav1.ListOptions) (result *v1.ServiceEntryList, err error) {
+func (c *FakeServiceEntries) List(ctx context.Context, opts v1.ListOptions) (result *networkingv1.ServiceEntryList, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewListAction(serviceentriesResource, serviceentriesKind, c.ns, opts), &v1.ServiceEntryList{})
+		Invokes(testing.NewListAction(serviceentriesResource, serviceentriesKind, c.ns, opts), &networkingv1.ServiceEntryList{})
 
 	if obj == nil {
 		return nil, err
@@ -64,8 +65,8 @@ func (c *FakeServiceEntries) List(ctx context.Context, opts metav1.ListOptions) 
 	if label == nil {
 		label = labels.Everything()
 	}
-	list := &v1.ServiceEntryList{ListMeta: obj.(*v1.ServiceEntryList).ListMeta}
-	for _, item := range obj.(*v1.ServiceEntryList).Items {
+	list := &networkingv1.ServiceEntryList{ListMeta: obj.(*networkingv1.ServiceEntryList).ListMeta}
+	for _, item := range obj.(*networkingv1.ServiceEntryList).Items {
 		if label.Matches(labels.Set(item.Labels)) {
 			list.Items = append(list.Items, item)
 		}
@@ -74,75 +75,75 @@ func (c *FakeServiceEntries) List(ctx context.Context, opts metav1.ListOptions) 
 }
 
 // Watch returns a watch.Interface that watches the requested serviceEntries.
-func (c *FakeServiceEntries) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+func (c *FakeServiceEntries) Watch(ctx context.Context, opts v1.ListOptions) (watch.Interface, error) {
 	return c.Fake.
 		InvokesWatch(testing.NewWatchAction(serviceentriesResource, c.ns, opts))
 
 }
 
 // Create takes the representation of a serviceEntry and creates it.  Returns the server's representation of the serviceEntry, and an error, if there is any.
-func (c *FakeServiceEntries) Create(ctx context.Context, serviceEntry *v1.ServiceEntry, opts metav1.CreateOptions) (result *v1.ServiceEntry, err error) {
+func (c *FakeServiceEntries) Create(ctx context.Context, serviceEntry *networkingv1.ServiceEntry, opts v1.CreateOptions) (result *networkingv1.ServiceEntry, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewCreateAction(serviceentriesResource, c.ns, serviceEntry), &v1.ServiceEntry{})
+		Invokes(testing.NewCreateAction(serviceentriesResource, c.ns, serviceEntry), &networkingv1.ServiceEntry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.ServiceEntry), err
+	return obj.(*networkingv1.ServiceEntry), err
 }
 
 // Update takes the representation of a serviceEntry and updates it. Returns the server's representation of the serviceEntry, and an error, if there is any.
-func (c *FakeServiceEntries) Update(ctx context.Context, serviceEntry *v1.ServiceEntry, opts metav1.UpdateOptions) (result *v1.ServiceEntry, err error) {
+func (c *FakeServiceEntries) Update(ctx context.Context, serviceEntry *networkingv1.ServiceEntry, opts v1.UpdateOptions) (result *networkingv1.ServiceEntry, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateAction(serviceentriesResource, c.ns, serviceEntry), &v1.ServiceEntry{})
+		Invokes(testing.NewUpdateAction(serviceentriesResource, c.ns, serviceEntry), &networkingv1.ServiceEntry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.ServiceEntry), err
+	return obj.(*networkingv1.ServiceEntry), err
 }
 
 // UpdateStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
-func (c *FakeServiceEntries) UpdateStatus(ctx context.Context, serviceEntry *v1.ServiceEntry, opts metav1.UpdateOptions) (*v1.ServiceEntry, error) {
+func (c *FakeServiceEntries) UpdateStatus(ctx context.Context, serviceEntry *networkingv1.ServiceEntry, opts v1.UpdateOptions) (*networkingv1.ServiceEntry, error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateSubresourceAction(serviceentriesResource, "status", c.ns, serviceEntry), &v1.ServiceEntry{})
+		Invokes(testing.NewUpdateSubresourceAction(serviceentriesResource, "status", c.ns, serviceEntry), &networkingv1.ServiceEntry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.ServiceEntry), err
+	return obj.(*networkingv1.ServiceEntry), err
 }
 
 // Delete takes name of the serviceEntry and deletes it. Returns an error if one occurs.
-func (c *FakeServiceEntries) Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error {
+func (c *FakeServiceEntries) Delete(ctx context.Context, name string, opts v1.DeleteOptions) error {
 	_, err := c.Fake.
-		Invokes(testing.NewDeleteActionWithOptions(serviceentriesResource, c.ns, name, opts), &v1.ServiceEntry{})
+		Invokes(testing.NewDeleteActionWithOptions(serviceentriesResource, c.ns, name, opts), &networkingv1.ServiceEntry{})
 
 	return err
 }
 
 // DeleteCollection deletes a collection of objects.
-func (c *FakeServiceEntries) DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error {
+func (c *FakeServiceEntries) DeleteCollection(ctx context.Context, opts v1.DeleteOptions, listOpts v1.ListOptions) error {
 	action := testing.NewDeleteCollectionAction(serviceentriesResource, c.ns, listOpts)
 
-	_, err := c.Fake.Invokes(action, &v1.ServiceEntryList{})
+	_, err := c.Fake.Invokes(action, &networkingv1.ServiceEntryList{})
 	return err
 }
 
 // Patch applies the patch and returns the patched serviceEntry.
-func (c *FakeServiceEntries) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (result *v1.ServiceEntry, err error) {
+func (c *FakeServiceEntries) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts v1.PatchOptions, subresources ...string) (result *networkingv1.ServiceEntry, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(serviceentriesResource, c.ns, name, pt, data, subresources...), &v1.ServiceEntry{})
+		Invokes(testing.NewPatchSubresourceAction(serviceentriesResource, c.ns, name, pt, data, subresources...), &networkingv1.ServiceEntry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.ServiceEntry), err
+	return obj.(*networkingv1.ServiceEntry), err
 }
 
 // Apply takes the given apply declarative configuration, applies it and returns the applied serviceEntry.
-func (c *FakeServiceEntries) Apply(ctx context.Context, serviceEntry *networkingv1.ServiceEntryApplyConfiguration, opts metav1.ApplyOptions) (result *v1.ServiceEntry, err error) {
+func (c *FakeServiceEntries) Apply(ctx context.Context, serviceEntry *applyconfigurationnetworkingv1.ServiceEntryApplyConfiguration, opts v1.ApplyOptions) (result *networkingv1.ServiceEntry, err error) {
 	if serviceEntry == nil {
 		return nil, fmt.Errorf("serviceEntry provided to Apply must not be nil")
 	}
@@ -155,17 +156,17 @@ func (c *FakeServiceEntries) Apply(ctx context.Context, serviceEntry *networking
 		return nil, fmt.Errorf("serviceEntry.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(serviceentriesResource, c.ns, *name, types.ApplyPatchType, data), &v1.ServiceEntry{})
+		Invokes(testing.NewPatchSubresourceAction(serviceentriesResource, c.ns, *name, types.ApplyPatchType, data), &networkingv1.ServiceEntry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.ServiceEntry), err
+	return obj.(*networkingv1.ServiceEntry), err
 }
 
 // ApplyStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating ApplyStatus().
-func (c *FakeServiceEntries) ApplyStatus(ctx context.Context, serviceEntry *networkingv1.ServiceEntryApplyConfiguration, opts metav1.ApplyOptions) (result *v1.ServiceEntry, err error) {
+func (c *FakeServiceEntries) ApplyStatus(ctx context.Context, serviceEntry *applyconfigurationnetworkingv1.ServiceEntryApplyConfiguration, opts v1.ApplyOptions) (result *networkingv1.ServiceEntry, err error) {
 	if serviceEntry == nil {
 		return nil, fmt.Errorf("serviceEntry provided to Apply must not be nil")
 	}
@@ -178,10 +179,10 @@ func (c *FakeServiceEntries) ApplyStatus(ctx context.Context, serviceEntry *netw
 		return nil, fmt.Errorf("serviceEntry.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(serviceentriesResource, c.ns, *name, types.ApplyPatchType, data, "status"), &v1.ServiceEntry{})
+		Invokes(testing.NewPatchSubresourceAction(serviceentriesResource, c.ns, *name, types.ApplyPatchType, data, "status"), &networkingv1.ServiceEntry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.ServiceEntry), err
+	return obj.(*networkingv1.ServiceEntry), err
 }

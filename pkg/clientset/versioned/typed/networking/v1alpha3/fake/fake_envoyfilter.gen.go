@@ -25,6 +25,7 @@ import (
 	networkingv1alpha3 "istio.io/client-go/pkg/applyconfiguration/networking/v1alpha3"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	labels "k8s.io/apimachinery/pkg/labels"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
 	testing "k8s.io/client-go/testing"
@@ -36,9 +37,9 @@ type FakeEnvoyFilters struct {
 	ns   string
 }
 
-var envoyfiltersResource = v1alpha3.SchemeGroupVersion.WithResource("envoyfilters")
+var envoyfiltersResource = schema.GroupVersionResource{Group: "networking.istio.io", Version: "v1alpha3", Resource: "envoyfilters"}
 
-var envoyfiltersKind = v1alpha3.SchemeGroupVersion.WithKind("EnvoyFilter")
+var envoyfiltersKind = schema.GroupVersionKind{Group: "networking.istio.io", Version: "v1alpha3", Kind: "EnvoyFilter"}
 
 // Get takes name of the envoyFilter, and returns the corresponding envoyFilter object, and an error if there is any.
 func (c *FakeEnvoyFilters) Get(ctx context.Context, name string, options v1.GetOptions) (result *v1alpha3.EnvoyFilter, err error) {

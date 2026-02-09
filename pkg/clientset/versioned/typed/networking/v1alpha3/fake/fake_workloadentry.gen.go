@@ -25,6 +25,7 @@ import (
 	networkingv1alpha3 "istio.io/client-go/pkg/applyconfiguration/networking/v1alpha3"
 	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	labels "k8s.io/apimachinery/pkg/labels"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
 	testing "k8s.io/client-go/testing"
@@ -36,9 +37,9 @@ type FakeWorkloadEntries struct {
 	ns   string
 }
 
-var workloadentriesResource = v1alpha3.SchemeGroupVersion.WithResource("workloadentries")
+var workloadentriesResource = schema.GroupVersionResource{Group: "networking.istio.io", Version: "v1alpha3", Resource: "workloadentries"}
 
-var workloadentriesKind = v1alpha3.SchemeGroupVersion.WithKind("WorkloadEntry")
+var workloadentriesKind = schema.GroupVersionKind{Group: "networking.istio.io", Version: "v1alpha3", Kind: "WorkloadEntry"}
 
 // Get takes name of the workloadEntry, and returns the corresponding workloadEntry object, and an error if there is any.
 func (c *FakeWorkloadEntries) Get(ctx context.Context, name string, options v1.GetOptions) (result *v1alpha3.WorkloadEntry, err error) {

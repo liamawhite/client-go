@@ -21,10 +21,11 @@ import (
 	json "encoding/json"
 	"fmt"
 
-	v1 "istio.io/client-go/pkg/apis/networking/v1"
-	networkingv1 "istio.io/client-go/pkg/applyconfiguration/networking/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	networkingv1 "istio.io/client-go/pkg/apis/networking/v1"
+	applyconfigurationnetworkingv1 "istio.io/client-go/pkg/applyconfiguration/networking/v1"
+	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	labels "k8s.io/apimachinery/pkg/labels"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
 	testing "k8s.io/client-go/testing"
@@ -36,25 +37,25 @@ type FakeSidecars struct {
 	ns   string
 }
 
-var sidecarsResource = v1.SchemeGroupVersion.WithResource("sidecars")
+var sidecarsResource = schema.GroupVersionResource{Group: "networking.istio.io", Version: "v1", Resource: "sidecars"}
 
-var sidecarsKind = v1.SchemeGroupVersion.WithKind("Sidecar")
+var sidecarsKind = schema.GroupVersionKind{Group: "networking.istio.io", Version: "v1", Kind: "Sidecar"}
 
 // Get takes name of the sidecar, and returns the corresponding sidecar object, and an error if there is any.
-func (c *FakeSidecars) Get(ctx context.Context, name string, options metav1.GetOptions) (result *v1.Sidecar, err error) {
+func (c *FakeSidecars) Get(ctx context.Context, name string, options v1.GetOptions) (result *networkingv1.Sidecar, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewGetAction(sidecarsResource, c.ns, name), &v1.Sidecar{})
+		Invokes(testing.NewGetAction(sidecarsResource, c.ns, name), &networkingv1.Sidecar{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Sidecar), err
+	return obj.(*networkingv1.Sidecar), err
 }
 
 // List takes label and field selectors, and returns the list of Sidecars that match those selectors.
-func (c *FakeSidecars) List(ctx context.Context, opts metav1.ListOptions) (result *v1.SidecarList, err error) {
+func (c *FakeSidecars) List(ctx context.Context, opts v1.ListOptions) (result *networkingv1.SidecarList, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewListAction(sidecarsResource, sidecarsKind, c.ns, opts), &v1.SidecarList{})
+		Invokes(testing.NewListAction(sidecarsResource, sidecarsKind, c.ns, opts), &networkingv1.SidecarList{})
 
 	if obj == nil {
 		return nil, err
@@ -64,8 +65,8 @@ func (c *FakeSidecars) List(ctx context.Context, opts metav1.ListOptions) (resul
 	if label == nil {
 		label = labels.Everything()
 	}
-	list := &v1.SidecarList{ListMeta: obj.(*v1.SidecarList).ListMeta}
-	for _, item := range obj.(*v1.SidecarList).Items {
+	list := &networkingv1.SidecarList{ListMeta: obj.(*networkingv1.SidecarList).ListMeta}
+	for _, item := range obj.(*networkingv1.SidecarList).Items {
 		if label.Matches(labels.Set(item.Labels)) {
 			list.Items = append(list.Items, item)
 		}
@@ -74,75 +75,75 @@ func (c *FakeSidecars) List(ctx context.Context, opts metav1.ListOptions) (resul
 }
 
 // Watch returns a watch.Interface that watches the requested sidecars.
-func (c *FakeSidecars) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+func (c *FakeSidecars) Watch(ctx context.Context, opts v1.ListOptions) (watch.Interface, error) {
 	return c.Fake.
 		InvokesWatch(testing.NewWatchAction(sidecarsResource, c.ns, opts))
 
 }
 
 // Create takes the representation of a sidecar and creates it.  Returns the server's representation of the sidecar, and an error, if there is any.
-func (c *FakeSidecars) Create(ctx context.Context, sidecar *v1.Sidecar, opts metav1.CreateOptions) (result *v1.Sidecar, err error) {
+func (c *FakeSidecars) Create(ctx context.Context, sidecar *networkingv1.Sidecar, opts v1.CreateOptions) (result *networkingv1.Sidecar, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewCreateAction(sidecarsResource, c.ns, sidecar), &v1.Sidecar{})
+		Invokes(testing.NewCreateAction(sidecarsResource, c.ns, sidecar), &networkingv1.Sidecar{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Sidecar), err
+	return obj.(*networkingv1.Sidecar), err
 }
 
 // Update takes the representation of a sidecar and updates it. Returns the server's representation of the sidecar, and an error, if there is any.
-func (c *FakeSidecars) Update(ctx context.Context, sidecar *v1.Sidecar, opts metav1.UpdateOptions) (result *v1.Sidecar, err error) {
+func (c *FakeSidecars) Update(ctx context.Context, sidecar *networkingv1.Sidecar, opts v1.UpdateOptions) (result *networkingv1.Sidecar, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateAction(sidecarsResource, c.ns, sidecar), &v1.Sidecar{})
+		Invokes(testing.NewUpdateAction(sidecarsResource, c.ns, sidecar), &networkingv1.Sidecar{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Sidecar), err
+	return obj.(*networkingv1.Sidecar), err
 }
 
 // UpdateStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
-func (c *FakeSidecars) UpdateStatus(ctx context.Context, sidecar *v1.Sidecar, opts metav1.UpdateOptions) (*v1.Sidecar, error) {
+func (c *FakeSidecars) UpdateStatus(ctx context.Context, sidecar *networkingv1.Sidecar, opts v1.UpdateOptions) (*networkingv1.Sidecar, error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateSubresourceAction(sidecarsResource, "status", c.ns, sidecar), &v1.Sidecar{})
+		Invokes(testing.NewUpdateSubresourceAction(sidecarsResource, "status", c.ns, sidecar), &networkingv1.Sidecar{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Sidecar), err
+	return obj.(*networkingv1.Sidecar), err
 }
 
 // Delete takes name of the sidecar and deletes it. Returns an error if one occurs.
-func (c *FakeSidecars) Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error {
+func (c *FakeSidecars) Delete(ctx context.Context, name string, opts v1.DeleteOptions) error {
 	_, err := c.Fake.
-		Invokes(testing.NewDeleteActionWithOptions(sidecarsResource, c.ns, name, opts), &v1.Sidecar{})
+		Invokes(testing.NewDeleteActionWithOptions(sidecarsResource, c.ns, name, opts), &networkingv1.Sidecar{})
 
 	return err
 }
 
 // DeleteCollection deletes a collection of objects.
-func (c *FakeSidecars) DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error {
+func (c *FakeSidecars) DeleteCollection(ctx context.Context, opts v1.DeleteOptions, listOpts v1.ListOptions) error {
 	action := testing.NewDeleteCollectionAction(sidecarsResource, c.ns, listOpts)
 
-	_, err := c.Fake.Invokes(action, &v1.SidecarList{})
+	_, err := c.Fake.Invokes(action, &networkingv1.SidecarList{})
 	return err
 }
 
 // Patch applies the patch and returns the patched sidecar.
-func (c *FakeSidecars) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (result *v1.Sidecar, err error) {
+func (c *FakeSidecars) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts v1.PatchOptions, subresources ...string) (result *networkingv1.Sidecar, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(sidecarsResource, c.ns, name, pt, data, subresources...), &v1.Sidecar{})
+		Invokes(testing.NewPatchSubresourceAction(sidecarsResource, c.ns, name, pt, data, subresources...), &networkingv1.Sidecar{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Sidecar), err
+	return obj.(*networkingv1.Sidecar), err
 }
 
 // Apply takes the given apply declarative configuration, applies it and returns the applied sidecar.
-func (c *FakeSidecars) Apply(ctx context.Context, sidecar *networkingv1.SidecarApplyConfiguration, opts metav1.ApplyOptions) (result *v1.Sidecar, err error) {
+func (c *FakeSidecars) Apply(ctx context.Context, sidecar *applyconfigurationnetworkingv1.SidecarApplyConfiguration, opts v1.ApplyOptions) (result *networkingv1.Sidecar, err error) {
 	if sidecar == nil {
 		return nil, fmt.Errorf("sidecar provided to Apply must not be nil")
 	}
@@ -155,17 +156,17 @@ func (c *FakeSidecars) Apply(ctx context.Context, sidecar *networkingv1.SidecarA
 		return nil, fmt.Errorf("sidecar.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(sidecarsResource, c.ns, *name, types.ApplyPatchType, data), &v1.Sidecar{})
+		Invokes(testing.NewPatchSubresourceAction(sidecarsResource, c.ns, *name, types.ApplyPatchType, data), &networkingv1.Sidecar{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Sidecar), err
+	return obj.(*networkingv1.Sidecar), err
 }
 
 // ApplyStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating ApplyStatus().
-func (c *FakeSidecars) ApplyStatus(ctx context.Context, sidecar *networkingv1.SidecarApplyConfiguration, opts metav1.ApplyOptions) (result *v1.Sidecar, err error) {
+func (c *FakeSidecars) ApplyStatus(ctx context.Context, sidecar *applyconfigurationnetworkingv1.SidecarApplyConfiguration, opts v1.ApplyOptions) (result *networkingv1.Sidecar, err error) {
 	if sidecar == nil {
 		return nil, fmt.Errorf("sidecar provided to Apply must not be nil")
 	}
@@ -178,10 +179,10 @@ func (c *FakeSidecars) ApplyStatus(ctx context.Context, sidecar *networkingv1.Si
 		return nil, fmt.Errorf("sidecar.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(sidecarsResource, c.ns, *name, types.ApplyPatchType, data, "status"), &v1.Sidecar{})
+		Invokes(testing.NewPatchSubresourceAction(sidecarsResource, c.ns, *name, types.ApplyPatchType, data, "status"), &networkingv1.Sidecar{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Sidecar), err
+	return obj.(*networkingv1.Sidecar), err
 }

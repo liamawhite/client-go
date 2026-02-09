@@ -16,4 +16,6 @@
 
 package v1alpha1
 
+type ExtensionFilterExpansion interface{}
+
 type WasmPluginExpansion interface{}

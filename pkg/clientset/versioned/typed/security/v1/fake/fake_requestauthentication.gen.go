@@ -21,10 +21,11 @@ import (
 	json "encoding/json"
 	"fmt"
 
-	v1 "istio.io/client-go/pkg/apis/security/v1"
-	securityv1 "istio.io/client-go/pkg/applyconfiguration/security/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	securityv1 "istio.io/client-go/pkg/apis/security/v1"
+	applyconfigurationsecurityv1 "istio.io/client-go/pkg/applyconfiguration/security/v1"
+	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	labels "k8s.io/apimachinery/pkg/labels"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
 	testing "k8s.io/client-go/testing"
@@ -36,25 +37,25 @@ type FakeRequestAuthentications struct {
 	ns   string
 }
 
-var requestauthenticationsResource = v1.SchemeGroupVersion.WithResource("requestauthentications")
+var requestauthenticationsResource = schema.GroupVersionResource{Group: "security.istio.io", Version: "v1", Resource: "requestauthentications"}
 
-var requestauthenticationsKind = v1.SchemeGroupVersion.WithKind("RequestAuthentication")
+var requestauthenticationsKind = schema.GroupVersionKind{Group: "security.istio.io", Version: "v1", Kind: "RequestAuthentication"}
 
 // Get takes name of the requestAuthentication, and returns the corresponding requestAuthentication object, and an error if there is any.
-func (c *FakeRequestAuthentications) Get(ctx context.Context, name string, options metav1.GetOptions) (result *v1.RequestAuthentication, err error) {
+func (c *FakeRequestAuthentications) Get(ctx context.Context, name string, options v1.GetOptions) (result *securityv1.RequestAuthentication, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewGetAction(requestauthenticationsResource, c.ns, name), &v1.RequestAuthentication{})
+		Invokes(testing.NewGetAction(requestauthenticationsResource, c.ns, name), &securityv1.RequestAuthentication{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.RequestAuthentication), err
+	return obj.(*securityv1.RequestAuthentication), err
 }
 
 // List takes label and field selectors, and returns the list of RequestAuthentications that match those selectors.
-func (c *FakeRequestAuthentications) List(ctx context.Context, opts metav1.ListOptions) (result *v1.RequestAuthenticationList, err error) {
+func (c *FakeRequestAuthentications) List(ctx context.Context, opts v1.ListOptions) (result *securityv1.RequestAuthenticationList, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewListAction(requestauthenticationsResource, requestauthenticationsKind, c.ns, opts), &v1.RequestAuthenticationList{})
+		Invokes(testing.NewListAction(requestauthenticationsResource, requestauthenticationsKind, c.ns, opts), &securityv1.RequestAuthenticationList{})
 
 	if obj == nil {
 		return nil, err
@@ -64,8 +65,8 @@ func (c *FakeRequestAuthentications) List(ctx context.Context, opts metav1.ListO
 	if label == nil {
 		label = labels.Everything()
 	}
-	list := &v1.RequestAuthenticationList{ListMeta: obj.(*v1.RequestAuthenticationList).ListMeta}
-	for _, item := range obj.(*v1.RequestAuthenticationList).Items {
+	list := &securityv1.RequestAuthenticationList{ListMeta: obj.(*securityv1.RequestAuthenticationList).ListMeta}
+	for _, item := range obj.(*securityv1.RequestAuthenticationList).Items {
 		if label.Matches(labels.Set(item.Labels)) {
 			list.Items = append(list.Items, item)
 		}
@@ -74,75 +75,75 @@ func (c *FakeRequestAuthentications) List(ctx context.Context, opts metav1.ListO
 }
 
 // Watch returns a watch.Interface that watches the requested requestAuthentications.
-func (c *FakeRequestAuthentications) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+func (c *FakeRequestAuthentications) Watch(ctx context.Context, opts v1.ListOptions) (watch.Interface, error) {
 	return c.Fake.
 		InvokesWatch(testing.NewWatchAction(requestauthenticationsResource, c.ns, opts))
 
 }
 
 // Create takes the representation of a requestAuthentication and creates it.  Returns the server's representation of the requestAuthentication, and an error, if there is any.
-func (c *FakeRequestAuthentications) Create(ctx context.Context, requestAuthentication *v1.RequestAuthentication, opts metav1.CreateOptions) (result *v1.RequestAuthentication, err error) {
+func (c *FakeRequestAuthentications) Create(ctx context.Context, requestAuthentication *securityv1.RequestAuthentication, opts v1.CreateOptions) (result *securityv1.RequestAuthentication, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewCreateAction(requestauthenticationsResource, c.ns, requestAuthentication), &v1.RequestAuthentication{})
+		Invokes(testing.NewCreateAction(requestauthenticationsResource, c.ns, requestAuthentication), &securityv1.RequestAuthentication{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.RequestAuthentication), err
+	return obj.(*securityv1.RequestAuthentication), err
 }
 
 // Update takes the representation of a requestAuthentication and updates it. Returns the server's representation of the requestAuthentication, and an error, if there is any.
-func (c *FakeRequestAuthentications) Update(ctx context.Context, requestAuthentication *v1.RequestAuthentication, opts metav1.UpdateOptions) (result *v1.RequestAuthentication, err error) {
+func (c *FakeRequestAuthentications) Update(ctx context.Context, requestAuthentication *securityv1.RequestAuthentication, opts v1.UpdateOptions) (result *securityv1.RequestAuthentication, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateAction(requestauthenticationsResource, c.ns, requestAuthentication), &v1.RequestAuthentication{})
+		Invokes(testing.NewUpdateAction(requestauthenticationsResource, c.ns, requestAuthentication), &securityv1.RequestAuthentication{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.RequestAuthentication), err
+	return obj.(*securityv1.RequestAuthentication), err
 }
 
 // UpdateStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
-func (c *FakeRequestAuthentications) UpdateStatus(ctx context.Context, requestAuthentication *v1.RequestAuthentication, opts metav1.UpdateOptions) (*v1.RequestAuthentication, error) {
+func (c *FakeRequestAuthentications) UpdateStatus(ctx context.Context, requestAuthentication *securityv1.RequestAuthentication, opts v1.UpdateOptions) (*securityv1.RequestAuthentication, error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateSubresourceAction(requestauthenticationsResource, "status", c.ns, requestAuthentication), &v1.RequestAuthentication{})
+		Invokes(testing.NewUpdateSubresourceAction(requestauthenticationsResource, "status", c.ns, requestAuthentication), &securityv1.RequestAuthentication{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.RequestAuthentication), err
+	return obj.(*securityv1.RequestAuthentication), err
 }
 
 // Delete takes name of the requestAuthentication and deletes it. Returns an error if one occurs.
-func (c *FakeRequestAuthentications) Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error {
+func (c *FakeRequestAuthentications) Delete(ctx context.Context, name string, opts v1.DeleteOptions) error {
 	_, err := c.Fake.
-		Invokes(testing.NewDeleteActionWithOptions(requestauthenticationsResource, c.ns, name, opts), &v1.RequestAuthentication{})
+		Invokes(testing.NewDeleteActionWithOptions(requestauthenticationsResource, c.ns, name, opts), &securityv1.RequestAuthentication{})
 
 	return err
 }
 
 // DeleteCollection deletes a collection of objects.
-func (c *FakeRequestAuthentications) DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error {
+func (c *FakeRequestAuthentications) DeleteCollection(ctx context.Context, opts v1.DeleteOptions, listOpts v1.ListOptions) error {
 	action := testing.NewDeleteCollectionAction(requestauthenticationsResource, c.ns, listOpts)
 
-	_, err := c.Fake.Invokes(action, &v1.RequestAuthenticationList{})
+	_, err := c.Fake.Invokes(action, &securityv1.RequestAuthenticationList{})
 	return err
 }
 
 // Patch applies the patch and returns the patched requestAuthentication.
-func (c *FakeRequestAuthentications) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (result *v1.RequestAuthentication, err error) {
+func (c *FakeRequestAuthentications) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts v1.PatchOptions, subresources ...string) (result *securityv1.RequestAuthentication, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(requestauthenticationsResource, c.ns, name, pt, data, subresources...), &v1.RequestAuthentication{})
+		Invokes(testing.NewPatchSubresourceAction(requestauthenticationsResource, c.ns, name, pt, data, subresources...), &securityv1.RequestAuthentication{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.RequestAuthentication), err
+	return obj.(*securityv1.RequestAuthentication), err
 }
 
 // Apply takes the given apply declarative configuration, applies it and returns the applied requestAuthentication.
-func (c *FakeRequestAuthentications) Apply(ctx context.Context, requestAuthentication *securityv1.RequestAuthenticationApplyConfiguration, opts metav1.ApplyOptions) (result *v1.RequestAuthentication, err error) {
+func (c *FakeRequestAuthentications) Apply(ctx context.Context, requestAuthentication *applyconfigurationsecurityv1.RequestAuthenticationApplyConfiguration, opts v1.ApplyOptions) (result *securityv1.RequestAuthentication, err error) {
 	if requestAuthentication == nil {
 		return nil, fmt.Errorf("requestAuthentication provided to Apply must not be nil")
 	}
@@ -155,17 +156,17 @@ func (c *FakeRequestAuthentications) Apply(ctx context.Context, requestAuthentic
 		return nil, fmt.Errorf("requestAuthentication.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(requestauthenticationsResource, c.ns, *name, types.ApplyPatchType, data), &v1.RequestAuthentication{})
+		Invokes(testing.NewPatchSubresourceAction(requestauthenticationsResource, c.ns, *name, types.ApplyPatchType, data), &securityv1.RequestAuthentication{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.RequestAuthentication), err
+	return obj.(*securityv1.RequestAuthentication), err
 }
 
 // ApplyStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating ApplyStatus().
-func (c *FakeRequestAuthentications) ApplyStatus(ctx context.Context, requestAuthentication *securityv1.RequestAuthenticationApplyConfiguration, opts metav1.ApplyOptions) (result *v1.RequestAuthentication, err error) {
+func (c *FakeRequestAuthentications) ApplyStatus(ctx context.Context, requestAuthentication *applyconfigurationsecurityv1.RequestAuthenticationApplyConfiguration, opts v1.ApplyOptions) (result *securityv1.RequestAuthentication, err error) {
 	if requestAuthentication == nil {
 		return nil, fmt.Errorf("requestAuthentication provided to Apply must not be nil")
 	}
@@ -178,10 +179,10 @@ func (c *FakeRequestAuthentications) ApplyStatus(ctx context.Context, requestAut
 		return nil, fmt.Errorf("requestAuthentication.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(requestauthenticationsResource, c.ns, *name, types.ApplyPatchType, data, "status"), &v1.RequestAuthentication{})
+		Invokes(testing.NewPatchSubresourceAction(requestauthenticationsResource, c.ns, *name, types.ApplyPatchType, data, "status"), &securityv1.RequestAuthentication{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.RequestAuthentication), err
+	return obj.(*securityv1.RequestAuthentication), err
 }

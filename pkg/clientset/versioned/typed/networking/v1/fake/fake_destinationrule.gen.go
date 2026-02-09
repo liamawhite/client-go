@@ -21,10 +21,11 @@ import (
 	json "encoding/json"
 	"fmt"
 
-	v1 "istio.io/client-go/pkg/apis/networking/v1"
-	networkingv1 "istio.io/client-go/pkg/applyconfiguration/networking/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	networkingv1 "istio.io/client-go/pkg/apis/networking/v1"
+	applyconfigurationnetworkingv1 "istio.io/client-go/pkg/applyconfiguration/networking/v1"
+	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	labels "k8s.io/apimachinery/pkg/labels"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
 	testing "k8s.io/client-go/testing"
@@ -36,25 +37,25 @@ type FakeDestinationRules struct {
 	ns   string
 }
 
-var destinationrulesResource = v1.SchemeGroupVersion.WithResource("destinationrules")
+var destinationrulesResource = schema.GroupVersionResource{Group: "networking.istio.io", Version: "v1", Resource: "destinationrules"}
 
-var destinationrulesKind = v1.SchemeGroupVersion.WithKind("DestinationRule")
+var destinationrulesKind = schema.GroupVersionKind{Group: "networking.istio.io", Version: "v1", Kind: "DestinationRule"}
 
 // Get takes name of the destinationRule, and returns the corresponding destinationRule object, and an error if there is any.
-func (c *FakeDestinationRules) Get(ctx context.Context, name string, options metav1.GetOptions) (result *v1.DestinationRule, err error) {
+func (c *FakeDestinationRules) Get(ctx context.Context, name string, options v1.GetOptions) (result *networkingv1.DestinationRule, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewGetAction(destinationrulesResource, c.ns, name), &v1.DestinationRule{})
+		Invokes(testing.NewGetAction(destinationrulesResource, c.ns, name), &networkingv1.DestinationRule{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.DestinationRule), err
+	return obj.(*networkingv1.DestinationRule), err
 }
 
 // List takes label and field selectors, and returns the list of DestinationRules that match those selectors.
-func (c *FakeDestinationRules) List(ctx context.Context, opts metav1.ListOptions) (result *v1.DestinationRuleList, err error) {
+func (c *FakeDestinationRules) List(ctx context.Context, opts v1.ListOptions) (result *networkingv1.DestinationRuleList, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewListAction(destinationrulesResource, destinationrulesKind, c.ns, opts), &v1.DestinationRuleList{})
+		Invokes(testing.NewListAction(destinationrulesResource, destinationrulesKind, c.ns, opts), &networkingv1.DestinationRuleList{})
 
 	if obj == nil {
 		return nil, err
@@ -64,8 +65,8 @@ func (c *FakeDestinationRules) List(ctx context.Context, opts metav1.ListOptions
 	if label == nil {
 		label = labels.Everything()
 	}
-	list := &v1.DestinationRuleList{ListMeta: obj.(*v1.DestinationRuleList).ListMeta}
-	for _, item := range obj.(*v1.DestinationRuleList).Items {
+	list := &networkingv1.DestinationRuleList{ListMeta: obj.(*networkingv1.DestinationRuleList).ListMeta}
+	for _, item := range obj.(*networkingv1.DestinationRuleList).Items {
 		if label.Matches(labels.Set(item.Labels)) {
 			list.Items = append(list.Items, item)
 		}
@@ -74,75 +75,75 @@ func (c *FakeDestinationRules) List(ctx context.Context, opts metav1.ListOptions
 }
 
 // Watch returns a watch.Interface that watches the requested destinationRules.
-func (c *FakeDestinationRules) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+func (c *FakeDestinationRules) Watch(ctx context.Context, opts v1.ListOptions) (watch.Interface, error) {
 	return c.Fake.
 		InvokesWatch(testing.NewWatchAction(destinationrulesResource, c.ns, opts))
 
 }
 
 // Create takes the representation of a destinationRule and creates it.  Returns the server's representation of the destinationRule, and an error, if there is any.
-func (c *FakeDestinationRules) Create(ctx context.Context, destinationRule *v1.DestinationRule, opts metav1.CreateOptions) (result *v1.DestinationRule, err error) {
+func (c *FakeDestinationRules) Create(ctx context.Context, destinationRule *networkingv1.DestinationRule, opts v1.CreateOptions) (result *networkingv1.DestinationRule, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewCreateAction(destinationrulesResource, c.ns, destinationRule), &v1.DestinationRule{})
+		Invokes(testing.NewCreateAction(destinationrulesResource, c.ns, destinationRule), &networkingv1.DestinationRule{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.DestinationRule), err
+	return obj.(*networkingv1.DestinationRule), err
 }
 
 // Update takes the representation of a destinationRule and updates it. Returns the server's representation of the destinationRule, and an error, if there is any.
-func (c *FakeDestinationRules) Update(ctx context.Context, destinationRule *v1.DestinationRule, opts metav1.UpdateOptions) (result *v1.DestinationRule, err error) {
+func (c *FakeDestinationRules) Update(ctx context.Context, destinationRule *networkingv1.DestinationRule, opts v1.UpdateOptions) (result *networkingv1.DestinationRule, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateAction(destinationrulesResource, c.ns, destinationRule), &v1.DestinationRule{})
+		Invokes(testing.NewUpdateAction(destinationrulesResource, c.ns, destinationRule), &networkingv1.DestinationRule{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.DestinationRule), err
+	return obj.(*networkingv1.DestinationRule), err
 }
 
 // UpdateStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
-func (c *FakeDestinationRules) UpdateStatus(ctx context.Context, destinationRule *v1.DestinationRule, opts metav1.UpdateOptions) (*v1.DestinationRule, error) {
+func (c *FakeDestinationRules) UpdateStatus(ctx context.Context, destinationRule *networkingv1.DestinationRule, opts v1.UpdateOptions) (*networkingv1.DestinationRule, error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateSubresourceAction(destinationrulesResource, "status", c.ns, destinationRule), &v1.DestinationRule{})
+		Invokes(testing.NewUpdateSubresourceAction(destinationrulesResource, "status", c.ns, destinationRule), &networkingv1.DestinationRule{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.DestinationRule), err
+	return obj.(*networkingv1.DestinationRule), err
 }
 
 // Delete takes name of the destinationRule and deletes it. Returns an error if one occurs.
-func (c *FakeDestinationRules) Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error {
+func (c *FakeDestinationRules) Delete(ctx context.Context, name string, opts v1.DeleteOptions) error {
 	_, err := c.Fake.
-		Invokes(testing.NewDeleteActionWithOptions(destinationrulesResource, c.ns, name, opts), &v1.DestinationRule{})
+		Invokes(testing.NewDeleteActionWithOptions(destinationrulesResource, c.ns, name, opts), &networkingv1.DestinationRule{})
 
 	return err
 }
 
 // DeleteCollection deletes a collection of objects.
-func (c *FakeDestinationRules) DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error {
+func (c *FakeDestinationRules) DeleteCollection(ctx context.Context, opts v1.DeleteOptions, listOpts v1.ListOptions) error {
 	action := testing.NewDeleteCollectionAction(destinationrulesResource, c.ns, listOpts)
 
-	_, err := c.Fake.Invokes(action, &v1.DestinationRuleList{})
+	_, err := c.Fake.Invokes(action, &networkingv1.DestinationRuleList{})
 	return err
 }
 
 // Patch applies the patch and returns the patched destinationRule.
-func (c *FakeDestinationRules) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (result *v1.DestinationRule, err error) {
+func (c *FakeDestinationRules) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts v1.PatchOptions, subresources ...string) (result *networkingv1.DestinationRule, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(destinationrulesResource, c.ns, name, pt, data, subresources...), &v1.DestinationRule{})
+		Invokes(testing.NewPatchSubresourceAction(destinationrulesResource, c.ns, name, pt, data, subresources...), &networkingv1.DestinationRule{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.DestinationRule), err
+	return obj.(*networkingv1.DestinationRule), err
 }
 
 // Apply takes the given apply declarative configuration, applies it and returns the applied destinationRule.
-func (c *FakeDestinationRules) Apply(ctx context.Context, destinationRule *networkingv1.DestinationRuleApplyConfiguration, opts metav1.ApplyOptions) (result *v1.DestinationRule, err error) {
+func (c *FakeDestinationRules) Apply(ctx context.Context, destinationRule *applyconfigurationnetworkingv1.DestinationRuleApplyConfiguration, opts v1.ApplyOptions) (result *networkingv1.DestinationRule, err error) {
 	if destinationRule == nil {
 		return nil, fmt.Errorf("destinationRule provided to Apply must not be nil")
 	}
@@ -155,17 +156,17 @@ func (c *FakeDestinationRules) Apply(ctx context.Context, destinationRule *netwo
 		return nil, fmt.Errorf("destinationRule.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(destinationrulesResource, c.ns, *name, types.ApplyPatchType, data), &v1.DestinationRule{})
+		Invokes(testing.NewPatchSubresourceAction(destinationrulesResource, c.ns, *name, types.ApplyPatchType, data), &networkingv1.DestinationRule{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.DestinationRule), err
+	return obj.(*networkingv1.DestinationRule), err
 }
 
 // ApplyStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating ApplyStatus().
-func (c *FakeDestinationRules) ApplyStatus(ctx context.Context, destinationRule *networkingv1.DestinationRuleApplyConfiguration, opts metav1.ApplyOptions) (result *v1.DestinationRule, err error) {
+func (c *FakeDestinationRules) ApplyStatus(ctx context.Context, destinationRule *applyconfigurationnetworkingv1.DestinationRuleApplyConfiguration, opts v1.ApplyOptions) (result *networkingv1.DestinationRule, err error) {
 	if destinationRule == nil {
 		return nil, fmt.Errorf("destinationRule provided to Apply must not be nil")
 	}
@@ -178,10 +179,10 @@ func (c *FakeDestinationRules) ApplyStatus(ctx context.Context, destinationRule 
 		return nil, fmt.Errorf("destinationRule.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(destinationrulesResource, c.ns, *name, types.ApplyPatchType, data, "status"), &v1.DestinationRule{})
+		Invokes(testing.NewPatchSubresourceAction(destinationrulesResource, c.ns, *name, types.ApplyPatchType, data, "status"), &networkingv1.DestinationRule{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.DestinationRule), err
+	return obj.(*networkingv1.DestinationRule), err
 }

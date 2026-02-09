@@ -21,10 +21,11 @@ import (
 	json "encoding/json"
 	"fmt"
 
-	v1 "istio.io/client-go/pkg/apis/telemetry/v1"
-	telemetryv1 "istio.io/client-go/pkg/applyconfiguration/telemetry/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	telemetryv1 "istio.io/client-go/pkg/apis/telemetry/v1"
+	applyconfigurationtelemetryv1 "istio.io/client-go/pkg/applyconfiguration/telemetry/v1"
+	v1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	labels "k8s.io/apimachinery/pkg/labels"
+	schema "k8s.io/apimachinery/pkg/runtime/schema"
 	types "k8s.io/apimachinery/pkg/types"
 	watch "k8s.io/apimachinery/pkg/watch"
 	testing "k8s.io/client-go/testing"
@@ -36,25 +37,25 @@ type FakeTelemetries struct {
 	ns   string
 }
 
-var telemetriesResource = v1.SchemeGroupVersion.WithResource("telemetries")
+var telemetriesResource = schema.GroupVersionResource{Group: "telemetry.istio.io", Version: "v1", Resource: "telemetries"}
 
-var telemetriesKind = v1.SchemeGroupVersion.WithKind("Telemetry")
+var telemetriesKind = schema.GroupVersionKind{Group: "telemetry.istio.io", Version: "v1", Kind: "Telemetry"}
 
 // Get takes name of the telemetry, and returns the corresponding telemetry object, and an error if there is any.
-func (c *FakeTelemetries) Get(ctx context.Context, name string, options metav1.GetOptions) (result *v1.Telemetry, err error) {
+func (c *FakeTelemetries) Get(ctx context.Context, name string, options v1.GetOptions) (result *telemetryv1.Telemetry, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewGetAction(telemetriesResource, c.ns, name), &v1.Telemetry{})
+		Invokes(testing.NewGetAction(telemetriesResource, c.ns, name), &telemetryv1.Telemetry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Telemetry), err
+	return obj.(*telemetryv1.Telemetry), err
 }
 
 // List takes label and field selectors, and returns the list of Telemetries that match those selectors.
-func (c *FakeTelemetries) List(ctx context.Context, opts metav1.ListOptions) (result *v1.TelemetryList, err error) {
+func (c *FakeTelemetries) List(ctx context.Context, opts v1.ListOptions) (result *telemetryv1.TelemetryList, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewListAction(telemetriesResource, telemetriesKind, c.ns, opts), &v1.TelemetryList{})
+		Invokes(testing.NewListAction(telemetriesResource, telemetriesKind, c.ns, opts), &telemetryv1.TelemetryList{})
 
 	if obj == nil {
 		return nil, err
@@ -64,8 +65,8 @@ func (c *FakeTelemetries) List(ctx context.Context, opts metav1.ListOptions) (re
 	if label == nil {
 		label = labels.Everything()
 	}
-	list := &v1.TelemetryList{ListMeta: obj.(*v1.TelemetryList).ListMeta}
-	for _, item := range obj.(*v1.TelemetryList).Items {
+	list := &telemetryv1.TelemetryList{ListMeta: obj.(*telemetryv1.TelemetryList).ListMeta}
+	for _, item := range obj.(*telemetryv1.TelemetryList).Items {
 		if label.Matches(labels.Set(item.Labels)) {
 			list.Items = append(list.Items, item)
 		}
@@ -74,75 +75,75 @@ func (c *FakeTelemetries) List(ctx context.Context, opts metav1.ListOptions) (re
 }
 
 // Watch returns a watch.Interface that watches the requested telemetries.
-func (c *FakeTelemetries) Watch(ctx context.Context, opts metav1.ListOptions) (watch.Interface, error) {
+func (c *FakeTelemetries) Watch(ctx context.Context, opts v1.ListOptions) (watch.Interface, error) {
 	return c.Fake.
 		InvokesWatch(testing.NewWatchAction(telemetriesResource, c.ns, opts))
 
 }
 
 // Create takes the representation of a telemetry and creates it.  Returns the server's representation of the telemetry, and an error, if there is any.
-func (c *FakeTelemetries) Create(ctx context.Context, telemetry *v1.Telemetry, opts metav1.CreateOptions) (result *v1.Telemetry, err error) {
+func (c *FakeTelemetries) Create(ctx context.Context, telemetry *telemetryv1.Telemetry, opts v1.CreateOptions) (result *telemetryv1.Telemetry, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewCreateAction(telemetriesResource, c.ns, telemetry), &v1.Telemetry{})
+		Invokes(testing.NewCreateAction(telemetriesResource, c.ns, telemetry), &telemetryv1.Telemetry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Telemetry), err
+	return obj.(*telemetryv1.Telemetry), err
 }
 
 // Update takes the representation of a telemetry and updates it. Returns the server's representation of the telemetry, and an error, if there is any.
-func (c *FakeTelemetries) Update(ctx context.Context, telemetry *v1.Telemetry, opts metav1.UpdateOptions) (result *v1.Telemetry, err error) {
+func (c *FakeTelemetries) Update(ctx context.Context, telemetry *telemetryv1.Telemetry, opts v1.UpdateOptions) (result *telemetryv1.Telemetry, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateAction(telemetriesResource, c.ns, telemetry), &v1.Telemetry{})
+		Invokes(testing.NewUpdateAction(telemetriesResource, c.ns, telemetry), &telemetryv1.Telemetry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Telemetry), err
+	return obj.(*telemetryv1.Telemetry), err
 }
 
 // UpdateStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating UpdateStatus().
-func (c *FakeTelemetries) UpdateStatus(ctx context.Context, telemetry *v1.Telemetry, opts metav1.UpdateOptions) (*v1.Telemetry, error) {
+func (c *FakeTelemetries) UpdateStatus(ctx context.Context, telemetry *telemetryv1.Telemetry, opts v1.UpdateOptions) (*telemetryv1.Telemetry, error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewUpdateSubresourceAction(telemetriesResource, "status", c.ns, telemetry), &v1.Telemetry{})
+		Invokes(testing.NewUpdateSubresourceAction(telemetriesResource, "status", c.ns, telemetry), &telemetryv1.Telemetry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Telemetry), err
+	return obj.(*telemetryv1.Telemetry), err
 }
 
 // Delete takes name of the telemetry and deletes it. Returns an error if one occurs.
-func (c *FakeTelemetries) Delete(ctx context.Context, name string, opts metav1.DeleteOptions) error {
+func (c *FakeTelemetries) Delete(ctx context.Context, name string, opts v1.DeleteOptions) error {
 	_, err := c.Fake.
-		Invokes(testing.NewDeleteActionWithOptions(telemetriesResource, c.ns, name, opts), &v1.Telemetry{})
+		Invokes(testing.NewDeleteActionWithOptions(telemetriesResource, c.ns, name, opts), &telemetryv1.Telemetry{})
 
 	return err
 }
 
 // DeleteCollection deletes a collection of objects.
-func (c *FakeTelemetries) DeleteCollection(ctx context.Context, opts metav1.DeleteOptions, listOpts metav1.ListOptions) error {
+func (c *FakeTelemetries) DeleteCollection(ctx context.Context, opts v1.DeleteOptions, listOpts v1.ListOptions) error {
 	action := testing.NewDeleteCollectionAction(telemetriesResource, c.ns, listOpts)
 
-	_, err := c.Fake.Invokes(action, &v1.TelemetryList{})
+	_, err := c.Fake.Invokes(action, &telemetryv1.TelemetryList{})
 	return err
 }
 
 // Patch applies the patch and returns the patched telemetry.
-func (c *FakeTelemetries) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts metav1.PatchOptions, subresources ...string) (result *v1.Telemetry, err error) {
+func (c *FakeTelemetries) Patch(ctx context.Context, name string, pt types.PatchType, data []byte, opts v1.PatchOptions, subresources ...string) (result *telemetryv1.Telemetry, err error) {
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(telemetriesResource, c.ns, name, pt, data, subresources...), &v1.Telemetry{})
+		Invokes(testing.NewPatchSubresourceAction(telemetriesResource, c.ns, name, pt, data, subresources...), &telemetryv1.Telemetry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Telemetry), err
+	return obj.(*telemetryv1.Telemetry), err
 }
 
 // Apply takes the given apply declarative configuration, applies it and returns the applied telemetry.
-func (c *FakeTelemetries) Apply(ctx context.Context, telemetry *telemetryv1.TelemetryApplyConfiguration, opts metav1.ApplyOptions) (result *v1.Telemetry, err error) {
+func (c *FakeTelemetries) Apply(ctx context.Context, telemetry *applyconfigurationtelemetryv1.TelemetryApplyConfiguration, opts v1.ApplyOptions) (result *telemetryv1.Telemetry, err error) {
 	if telemetry == nil {
 		return nil, fmt.Errorf("telemetry provided to Apply must not be nil")
 	}
@@ -155,17 +156,17 @@ func (c *FakeTelemetries) Apply(ctx context.Context, telemetry *telemetryv1.Tele
 		return nil, fmt.Errorf("telemetry.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(telemetriesResource, c.ns, *name, types.ApplyPatchType, data), &v1.Telemetry{})
+		Invokes(testing.NewPatchSubresourceAction(telemetriesResource, c.ns, *name, types.ApplyPatchType, data), &telemetryv1.Telemetry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Telemetry), err
+	return obj.(*telemetryv1.Telemetry), err
 }
 
 // ApplyStatus was generated because the type contains a Status member.
 // Add a +genclient:noStatus comment above the type to avoid generating ApplyStatus().
-func (c *FakeTelemetries) ApplyStatus(ctx context.Context, telemetry *telemetryv1.TelemetryApplyConfiguration, opts metav1.ApplyOptions) (result *v1.Telemetry, err error) {
+func (c *FakeTelemetries) ApplyStatus(ctx context.Context, telemetry *applyconfigurationtelemetryv1.TelemetryApplyConfiguration, opts v1.ApplyOptions) (result *telemetryv1.Telemetry, err error) {
 	if telemetry == nil {
 		return nil, fmt.Errorf("telemetry provided to Apply must not be nil")
 	}
@@ -178,10 +179,10 @@ func (c *FakeTelemetries) ApplyStatus(ctx context.Context, telemetry *telemetryv
 		return nil, fmt.Errorf("telemetry.Name must be provided to Apply")
 	}
 	obj, err := c.Fake.
-		Invokes(testing.NewPatchSubresourceAction(telemetriesResource, c.ns, *name, types.ApplyPatchType, data, "status"), &v1.Telemetry{})
+		Invokes(testing.NewPatchSubresourceAction(telemetriesResource, c.ns, *name, types.ApplyPatchType, data, "status"), &telemetryv1.Telemetry{})
 
 	if obj == nil {
 		return nil, err
 	}
-	return obj.(*v1.Telemetry), err
+	return obj.(*telemetryv1.Telemetry), err
 }
